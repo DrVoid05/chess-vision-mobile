@@ -1,0 +1,123 @@
+{
+  "themes": [
+    {
+      "id": "chesscom:neo",
+      "label": "Chess.com · Neo",
+      "source": "chesscom",
+      "theme": "neo",
+      "path": "pieces/chesscom/neo"
+    },
+    {
+      "id": "chesscom:classic",
+      "label": "Chess.com · Classic",
+      "source": "chesscom",
+      "theme": "classic",
+      "path": "pieces/chesscom/classic"
+    },
+    {
+      "id": "chesscom:wood",
+      "label": "Chess.com · Wood",
+      "source": "chesscom",
+      "theme": "wood",
+      "path": "pieces/chesscom/wood"
+    },
+    {
+      "id": "chesscom:glass",
+      "label": "Chess.com · Glass",
+      "source": "chesscom",
+      "theme": "glass",
+      "path": "pieces/chesscom/glass"
+    },
+    {
+      "id": "chesscom:alpha",
+      "label": "Chess.com · Alpha",
+      "source": "chesscom",
+      "theme": "alpha",
+      "path": "pieces/chesscom/alpha"
+    },
+    {
+      "id": "lichess:cburnett",
+      "label": "Lichess · Cburnett",
+      "source": "lichess",
+      "theme": "cburnett",
+      "path": "pieces/lichess/cburnett"
+    },
+    {
+      "id": "lichess:staunty",
+      "label": "Lichess · Staunty",
+      "source": "lichess",
+      "theme": "staunty",
+      "path": "pieces/lichess/staunty"
+    },
+    {
+      "id": "lichess:merida",
+      "label": "Lichess · Merida",
+      "source": "lichess",
+      "theme": "merida",
+      "path": "pieces/lichess/merida"
+    },
+    {
+      "id": "lichess:chessnut",
+      "label": "Lichess · Chessnut",
+      "source": "lichess",
+      "theme": "chessnut",
+      "path": "pieces/lichess/chessnut"
+    },
+    {
+      "id": "lichess:maestro",
+      "label": "Lichess · Maestro",
+      "source": "lichess",
+      "theme": "maestro",
+      "path": "pieces/lichess/maestro"
+    },
+    {
+      "id": "lichess:california",
+      "label": "Lichess · California",
+      "source": "lichess",
+      "theme": "california",
+      "path": "pieces/lichess/california"
+    },
+    {
+      "id": "lichess:cardinal",
+      "label": "Lichess · Cardinal",
+      "source": "lichess",
+      "theme": "cardinal",
+      "path": "pieces/lichess/cardinal"
+    },
+    {
+      "id": "lichess:fresca",
+      "label": "Lichess · Fresca",
+      "source": "lichess",
+      "theme": "fresca",
+      "path": "pieces/lichess/fresca"
+    },
+    {
+      "id": "lichess:gioco",
+      "label": "Lichess · Gioco",
+      "source": "lichess",
+      "theme": "gioco",
+      "path": "pieces/lichess/gioco"
+    },
+    {
+      "id": "lichess:spatial",
+      "label": "Lichess · Spatial",
+      "source": "lichess",
+      "theme": "spatial",
+      "path": "pieces/lichess/spatial"
+    },
+    {
+      "id": "lichess:kosal",
+      "label": "Lichess · Kosal",
+      "source": "lichess",
+      "theme": "kosal",
+      "path": "pieces/lichess/kosal"
+    },
+    {
+      "id": "lichess:leipzig",
+      "label": "Lichess · Leipzig",
+      "source": "lichess",
+      "theme": "leipzig",
+      "path": "pieces/lichess/leipzig"
+    }
+  ]
+}

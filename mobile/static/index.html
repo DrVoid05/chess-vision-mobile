@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f14">
+  <meta name="description" content="Chess Vision AI — мобильный шахматный тренер: игра против Stockfish, разбор позиций, оценка ходов и распознавание доски по скриншоту.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Chess Vision">
+  <title>Chess Vision AI — шахматный тренер</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">♞</div>
+        <div class="brand-text">
+          <h1>Chess Vision <span>AI</span></h1>
+          <p>мобильный шахматный тренер</p>
+        </div>
+      </div>
+      <button class="engine-pill loading" id="enginePill" type="button" title="Статус движка">
+        <span class="status-dot"></span><span id="enginePillText">Движок…</span>
+      </button>
+    </header>
+
+    <main class="main">
+      <!-- ============================================================ ИГРА -->
+      <section class="tab-panel active" id="tab-game" data-tab="game">
+        <div class="game-layout">
+          <div class="play-col">
+            <div class="match-bar">
+              <div class="match-info">
+                <span class="side-dot white" id="gameSideDot"></span>
+                <span id="gameMetaText">Вы · белые</span>
+                <span class="sep">·</span>
+                <span id="gameLevelText">Stockfish · ур. 10</span>
+              </div>
+              <button class="btn btn-small" id="btnEditGame" type="button">Изменить</button>
+            </div>
+
+            <div class="eval-row" id="gameEvalRow">
+              <span class="eval-value" id="gameEvalText">0.00</span>
+              <div class="eval-bar" aria-hidden="true"><div class="eval-fill" id="gameEvalFill"></div><div class="eval-mid"></div></div>
+              <span class="eval-depth" id="gameEvalDepth"></span>
+            </div>
+
+            <div class="board-shell">
+              <div id="gameBoard" class="board-wrap" aria-label="Шахматная доска"></div>
+            </div>
+
+            <div class="status-line">
+              <span class="turn-dot" id="gameTurnDot"></span>
+              <span id="gameStatus" class="status-text" aria-live="polite">Ваш ход</span>
+              <span class="spinner" id="gameSpinner" hidden></span>
+            </div>
+
+            <div class="actions-row">
+              <button class="btn action-btn" id="btnGameHint" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z"/></svg>
+                <span>Подсказка</span>
+              </button>
+              <button class="btn action-btn" id="btnGameUndo" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+                <span>Отменить</span>
+              </button>
+              <button class="btn action-btn btn-icon" id="btnGameFlip" type="button" aria-label="Перевернуть доску" title="Перевернуть доску">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4 4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg>
+              </button>
+            </div>
+
+            <div id="gameHintBox" class="hint-box" hidden></div>
+            <div id="gameResultBox" class="result-box" hidden></div>
+            <div id="gameGradeBox" class="grade-slot"></div>
+          </div>
+
+          <aside class="side-col">
+            <div class="card moves-card">
+              <div class="card-head">
+                <div>
+                  <h3>Ходы партии</h3>
+                  <p class="card-sub" id="gameOpeningName">Начальная позиция</p>
+                </div>
+                <span class="accuracy-chip" id="gameAccuracy">Точность —</span>
+              </div>
+              <div id="gameMoves" class="moves-list"></div>
+            </div>
+            <p class="fair-note">Играйте с компьютером и разбирайте партии. Подсказки в рейтинговых партиях на других площадках запрещены их правилами.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============================================================ РАЗБОР -->
+      <section class="tab-panel" id="tab-analysis" data-tab="analysis">
+        <div class="analysis-layout">
+          <div class="analysis-main">
+            <div class="card fen-card">
+              <div class="fen-head">
+                <label for="fenInput">Позиция (FEN)</label>
+                <span class="card-sub" id="analysisOpeningName"></span>
+              </div>
+              <div class="fen-row">
+                <input id="fenInput" class="text-input fen-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="FEN позиции">
+                <button id="btnFenLoad" class="btn btn-primary" type="button">Загрузить</button>
+              </div>
+              <div class="quick-row">
+                <button id="btnOpenScanner" class="btn btn-scan" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/></svg>
+                  <span>Распознать скриншот</span>
+                </button>
+                <button id="btnStartPos" class="btn btn-ghost" type="button">Начальная</button>
+                <button id="btnCopyFen" class="btn btn-ghost" type="button">Копировать</button>
+              </div>
+            </div>
+
+            <div class="eval-row" id="analysisEvalRow">
+              <span class="eval-value" id="analysisEvalText">0.00</span>
+              <div class="eval-bar" aria-hidden="true"><div class="eval-fill" id="analysisEvalFill"></div><div class="eval-mid"></div></div>
+              <span class="eval-depth" id="analysisEvalDepth"></span>
+            </div>
+
+            <div class="board-shell">
+              <div id="analysisBoard" class="board-wrap" aria-label="Доска анализа"></div>
+            </div>
+
+            <div class="status-line">
+              <span class="turn-dot" id="analysisTurnDot"></span>
+              <span id="analysisStatus" class="status-text" aria-live="polite">Ход белых</span>
+              <span class="spinner" id="analysisSpinner" hidden></span>
+            </div>
+
+            <div class="actions-row">
+              <button id="btnAnalysisHint" class="btn action-btn btn-accent-soft" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z"/></svg>
+                <span>Подсказка</span>
+              </button>
+              <button id="btnAnalysisUndo" class="btn action-btn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+                <span>Назад</span>
+              </button>
+              <button id="btnAnalysisFlip" class="btn action-btn btn-icon" type="button" aria-label="Перевернуть доску" title="Перевернуть доску">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4 4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg>
+              </button>
+              <button id="btnAnalysisEdit" class="btn action-btn btn-icon" type="button" aria-label="Редактор позиции" title="Редактор позиции">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+            </div>
+
+            <div id="analysisGradeBox" class="grade-slot"></div>
+          </div>
+
+          <aside class="analysis-side">
+            <div class="card lines-card">
+              <div class="card-head">
+                <div>
+                  <h3>Лучшие линии</h3>
+                  <p class="card-sub" id="analysisLinesSub">Stockfish · MultiPV 3</p>
+                </div>
+                <button id="btnToggleAuto" class="chip-toggle active" type="button" aria-pressed="true">Автоанализ</button>
+              </div>
+              <div id="analysisLines" class="lines-list"></div>
+            </div>
+            <div class="card moves-card">
+              <div class="card-head">
+                <div>
+                  <h3>Ходы разбора</h3>
+                  <p class="card-sub" id="analysisStartSub"></p>
+                </div>
+                <button id="btnAnalysisReset" class="btn btn-small btn-ghost" type="button">Сброс</button>
+              </div>
+              <div id="analysisMoves" class="moves-list"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============================================================ НАСТРОЙКИ -->
+      <section class="tab-panel" id="tab-settings" data-tab="settings">
+        <div class="settings-col">
+          <div class="card">
+            <h3>Движок и качество анализа</h3>
+            <div class="engine-card" id="settingsEngineCard">
+              <div class="engine-card-info">
+                <span class="status-dot" id="settingsEngineDot"></span>
+                <div><b id="settingsEngineName">Проверяю Stockfish…</b><p id="settingsEngineError" class="card-sub"></p></div>
+              </div>
+              <button class="btn btn-small" id="btnCheckEngine" type="button">Проверить</button>
+            </div>
+            <label class="field-label">Качество анализа ходов и подсказок</label>
+            <div class="segmented" id="qualitySeg" role="group" aria-label="Качество анализа">
+              <button type="button" data-value="fast">Быстро</button>
+              <button type="button" data-value="balanced">Баланс</button>
+              <button type="button" data-value="deep">Глубоко</button>
+            </div>
+            <p class="field-hint" id="qualityHint"></p>
+          </div>
+
+          <div class="card">
+            <h3>Оформление</h3>
+            <label class="field-label" for="pieceThemeSelect">Набор фигур</label>
+            <select id="pieceThemeSelect" class="text-input select-input"></select>
+            <label class="field-label">Цвет доски</label>
+            <div class="swatches" id="boardSwatches" role="group" aria-label="Цвет доски">
+              <button type="button" class="swatch" data-board-theme="green" title="Зелёная"><span class="sw-light" style="background:#e9ebdd"></span><span class="sw-dark" style="background:#6f9663"></span></button>
+              <button type="button" class="swatch" data-board-theme="brown" title="Классическая"><span class="sw-light" style="background:#f0d9b5"></span><span class="sw-dark" style="background:#b58863"></span></button>
+              <button type="button" class="swatch" data-board-theme="blue" title="Синяя"><span class="sw-light" style="background:#dee3e6"></span><span class="sw-dark" style="background:#8ca2ad"></span></button>
+              <button type="button" class="swatch" data-board-theme="slate" title="Тёмная"><span class="sw-light" style="background:#cbd3df"></span><span class="sw-dark" style="background:#58677f"></span></button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Приложение на телефоне</h3>
+            <div class="install-box">
+              <button class="btn btn-primary btn-wide" id="btnInstall" type="button" hidden>Установить приложение</button>
+              <p id="installHint" class="field-hint"></p>
+            </div>
+            <div class="connection-box">
+              <span>Адрес приложения</span>
+              <code id="settingsUrl"></code>
+            </div>
+          </div>
+
+          <div class="card about">
+            <h3>Как пользоваться</h3>
+            <ol class="help-list">
+              <li><b>Игра</b> — партия против Stockfish. Коснитесь своей фигуры, затем поля, куда хотите пойти. Каждый ваш ход оценивается по шкале Chess.com / Lichess.</li>
+              <li><b>Разбор</b> — вставьте FEN, распознайте скриншот партии или поправьте позицию в редакторе. Ходы можно делать прямо на доске: бот подскажет лучшие линии и оценит ошибки.</li>
+              <li><b>Распознавание</b> лучше всего работает на скриншотах плоских 2D-досок Chess.com и Lichess. Если тема или рамка определились неверно, поправьте их в мастере распознавания или расстановку в редакторе.</li>
+            </ol>
+            <p class="fair-note" id="settingsFairPlay">Используйте анализ только для обучения, разбора партий и игры с компьютером. Подсказки в рейтинговых партиях запрещены правилами шахматных площадок.</p>
+            <p class="muted" id="settingsVersion"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============================================================ НИЖНЯЯ НАВИГАЦИЯ -->
+    <nav class="bottom-nav" aria-label="Разделы приложения">
+      <button class="nav-btn active" type="button" data-nav="game" aria-label="Игра">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10l1 5-3 4H9L6 9l1-5ZM9 13v4h6v-4"/></svg>
+        <span>Игра</span>
+      </button>
+      <button class="nav-btn" type="button" data-nav="analysis" aria-label="Разбор">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Разбор</span>
+      </button>
+      <button class="nav-btn" type="button" data-nav="settings" aria-label="Настройки">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z"/></svg>
+        <span>Настройки</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ============================================================ ДИАЛОГ: НОВАЯ ПАРТИЯ -->
+  <dialog id="newGameDialog" class="sheet sheet-small" aria-labelledby="newGameTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <div><h2 id="newGameTitle">Новая партия</h2><p>Против Stockfish</p></div>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Закрыть">×</button>
+      </div>
+      <div class="sheet-body">
+        <p id="newGameResetNote" class="notice" hidden>Текущая партия будет сброшена.</p>
+        <label class="field-label">Ваш цвет</label>
+        <div class="segmented big" id="newColorSeg" role="group" aria-label="Ваш цвет">
+          <button type="button" data-value="w">♔ Белые</button>
+          <button type="button" data-value="b">♚ Чёрные</button>
+        </div>
+        <div class="level-head">
+          <label class="field-label" for="newSkillRange">Уровень Stockfish</label>
+          <output id="newSkillOut" class="level-out">10</output>
+        </div>
+        <input type="range" id="newSkillRange" min="0" max="20" value="10" step="1" class="range">
+        <div class="level-info"><b id="newSkillName">Средний</b><span id="newSkillDesc"></span></div>
+        <div class="level-presets" id="newSkillPresets">
+          <button type="button" data-level="2">Новичок</button>
+          <button type="button" data-level="6">Любитель</button>
+          <button type="button" data-level="10">Средний</button>
+          <button type="button" data-level="14">Сильный</button>
+          <button type="button" data-level="18">Эксперт</button>
+        </div>
+        <button id="btnStartNewGame" class="btn btn-primary btn-wide btn-lg" type="button">Начать партию</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================================================ ДИАЛОГ: РАСПОЗНАВАНИЕ -->
+  <dialog id="scannerDialog" class="sheet sheet-full" aria-labelledby="scannerTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <div><h2 id="scannerTitle">Распознать доску</h2><p>Скриншот партии или фото 2D-доски</p></div>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Закрыть">×</button>
+      </div>
+      <div class="sheet-body">
+        <input type="file" id="scanFileInput" accept="image/png,image/jpeg,image/webp,image/*" hidden>
+        <input type="file" id="scanCameraInput" accept="image/*" capture="environment" hidden>
+
+        <div id="scanUploadBox" class="scan-upload">
+          <div class="scan-upload-icon" aria-hidden="true">📷</div>
+          <p><b>Выберите скриншот</b> с шахматной доской</p>
+          <p class="muted">Лучше всего подходят скриншоты плоских 2D-досок Chess.com и Lichess. Можно сфотографировать экран или распечатку.</p>
+          <div class="upload-actions">
+            <button id="btnPickImage" class="btn btn-primary" type="button">Выбрать файл</button>
+            <button id="btnTakePhoto" class="btn" type="button">Камера</button>
+          </div>
+        </div>
+
+        <div id="scanWorkspace" hidden>
+          <div class="img-stage" id="scanStage">
+            <div class="img-frame" id="scanFrame">
+              <img id="scanPreview" alt="Загруженный скриншот с шахматной доской">
+              <div class="detect-box" id="scanDetectBox" hidden><span>доска</span></div>
+            </div>
+            <div class="scan-loading" id="scanLoading" hidden><span class="spinner big"></span><span id="scanLoadingText">Распознаю доску…</span></div>
+          </div>
+          <div class="scan-status" id="scanStatus" aria-live="polite"></div>
+
+          <details class="scan-crop" id="scanCropDetails">
+            <summary>Поправить рамку доски</summary>
+            <p class="field-hint">Если рамка стоит не на доске, подвиньте ползунки и нажмите «Распознать в рамке».</p>
+            <div class="slider-row"><label for="scanX">Сдвиг по X</label><input id="scanX" type="range" min="0" max="100" value="50"><output id="scanXOut">50%</output></div>
+            <div class="slider-row"><label for="scanY">Сдвиг по Y</label><input id="scanY" type="range" min="0" max="100" value="40"><output id="scanYOut">40%</output></div>
+            <div class="slider-row"><label for="scanSize">Размер</label><input id="scanSize" type="range" min="15" max="100" value="70"><output id="scanSizeOut">70%</output></div>
+            <button id="btnScanCrop" class="btn btn-small" type="button">Распознать в рамке</button>
+          </details>
+
+          <div class="scan-options">
+            <div class="field">
+              <label for="scanTheme">Набор фигур</label>
+              <select id="scanTheme" class="text-input select-input"></select>
+            </div>
+            <div class="field">
+              <label>Ориентация доски</label>
+              <div class="segmented" id="scanOrientation" role="group" aria-label="Ориентация доски">
+                <button type="button" data-value="auto">Авто</button>
+                <button type="button" data-value="white">Белые снизу</button>
+                <button type="button" data-value="black">Чёрные снизу</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Чей ход?</label>
+              <div class="segmented" id="scanTurn" role="group" aria-label="Чей ход">
+                <button type="button" data-value="auto" class="active" aria-pressed="true">Авто</button>
+                <button type="button" data-value="w">Белые</button>
+                <button type="button" data-value="b">Чёрные</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="scan-result" id="scanResult" hidden>
+            <div class="scan-result-head">
+              <span class="scan-ok-icon" id="scanOkIcon">✓</span>
+              <div><b id="scanSummary">Позиция распознана</b><p class="card-sub" id="scanMeta"></p></div>
+            </div>
+            <div id="scanResultBoard" class="scan-result-board" aria-label="Распознанная позиция"></div>
+            <code id="scanFen" class="fen-code"></code>
+            <ul id="scanWarnings" class="scan-warnings" hidden></ul>
+            <div class="scan-result-actions">
+              <button id="btnScanUse" class="btn btn-primary btn-wide" type="button">Открыть на доске</button>
+              <button id="btnScanAnother" class="btn btn-ghost" type="button">Другой файл</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================================================ ДИАЛОГ: РЕДАКТОР -->
+  <dialog id="editorDialog" class="sheet" aria-labelledby="editorTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <div><h2 id="editorTitle">Редактор позиции</h2><p>Выберите фигуру, затем коснитесь поля</p></div>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Закрыть">×</button>
+      </div>
+      <div class="sheet-body">
+        <div id="editorBoard" class="board-wrap board-editor" aria-label="Редактор позиции"></div>
+        <div class="palette" id="editorPalette" role="group" aria-label="Выбор фигуры"></div>
+        <p id="editorError" class="notice" hidden></p>
+        <div class="editor-controls">
+          <div class="field editor-turn">
+            <label>Чей ход?</label>
+            <div class="segmented" id="editorTurn" role="group" aria-label="Чей ход">
+              <button type="button" data-value="w">Белые</button>
+              <button type="button" data-value="b">Чёрные</button>
+            </div>
+          </div>
+          <div class="editor-actions">
+            <button id="btnEditorClear" class="btn btn-ghost" type="button">Очистить</button>
+            <button id="btnEditorCancel" class="btn" type="button">Отмена</button>
+            <button id="btnEditorApply" class="btn btn-primary" type="button">Применить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

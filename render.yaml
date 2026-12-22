@@ -1,0 +1,18 @@
+# Облачный запуск Chess Vision AI Mobile на Render (https://render.com) без компьютера.
+# Blueprint читается из корня репозитория: New → Blueprint → выберите репозиторий.
+# Render соберёт mobile/Dockerfile (Stockfish уже внутри) и выдаст HTTPS-адрес,
+# который можно открыть на телефоне и установить как приложение (PWA).
+services:
+  - type: web
+    name: chess-vision-mobile
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./mobile/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: MOBILE_THREADS
+        value: "1"
+      - key: MOBILE_HASH
+        value: "64"

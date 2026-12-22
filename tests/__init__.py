@@ -1,0 +1,1 @@
+"""Автотесты Chess Vision AI."""

@@ -1,0 +1,20 @@
+# Запуск на сервере/VPS из корня проекта:
+#   docker compose -f mobile/docker-compose.yml up -d --build
+#
+# Приложение слушает порт 8000. Для установки PWA нужен HTTPS, поэтому
+# на VPS поставьте перед ним reverse-proxy (Caddy/nginx с Let's Encrypt).
+# Для бесплатного облака без администрирования см. mobile/README.md (Render).
+services:
+  chess-vision-mobile:
+    build:
+      context: ..
+      dockerfile: mobile/Dockerfile
+    image: chessvision-mobile:latest
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: "8000"
+      # Для слабого/дешёвого сервера (512 МБ RAM) достаточно 1 потока и хэша 64 МБ.
+      MOBILE_THREADS: "2"
+      MOBILE_HASH: "64"

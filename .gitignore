@@ -1,0 +1,10 @@
+# Локальные данные, движок и кэши — не нужны в репозитории (Docker ставит Stockfish сам).
+data/
+engine/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.log
+_preview*

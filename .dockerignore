@@ -1,0 +1,21 @@
+# Локальные данные и артефакты не попадают в образ.
+data/
+engine/
+tests/
+mobile/tests/
+tools/
+*.log
+*.bat
+_preview*
+.pytest_cache/
+__pycache__/
+**/__pycache__/
+*.pyc
+.git/
+.gitignore
+.venv/
+venv/
+README.md
+mobile/README.md
+mobile/docker-compose.yml
+test_*.py
